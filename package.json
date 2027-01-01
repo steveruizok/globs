@@ -23,7 +23,6 @@
     "@sentry/integrations": "6.19.7",
     "@sentry/node": "6.19.7",
     "@sentry/webpack-plugin": "^1.15.1",
-    "@sparticuz/chromium": "148.0.0",
     "@state-designer/react": "^1.7.1",
     "@stitches/react": "^0.1.9",
     "@supabase/supabase-js": "2.121.0",
@@ -33,11 +32,11 @@
     "monaco-editor": "0.55.1",
     "next": "15.5.31",
     "prettier": "^2.2.1",
-    "puppeteer-core": "25.0.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-feather": "2.0.10",
-    "uuid": "^8.3.2"
+    "uuid": "^8.3.2",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/classnames": "^2.2.11",

@@ -1400,7 +1400,7 @@ export function screenToWorld(point: number[], camera: IData["camera"]) {
   return vec.add(vec.div(point, camera.zoom), camera.point)
 }
 
-export function getAllSelectedBoundingBox(data: IData) {
+export function getAllSelectedBoundingBox(data: Pick<IData, "nodes" | "globs">) {
   const { nodes, globs } = data
 
   const allGlobs = Object.values(globs)

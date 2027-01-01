@@ -21,7 +21,6 @@ import LearnPanel from "./ui/learn-panel"
 import CodePanel from "./ui/code-panel/code-panel"
 import ZoomPanel from "./ui/zoom-panel"
 import Thumbstick from "./ui/thumbstick"
-import SocialMeta from "./social-meta"
 import ReadOnlyPanel from "./ui/read-only"
 
 const DOT_RADIUS = 2,
@@ -33,14 +32,11 @@ const DOT_RADIUS = 2,
 
 interface Props {
   isShareLink?: boolean
-  uuid?: string
-  project?: IProject
-  clean?: boolean
+  project?: { name: string; document: IProject }
 }
 
 export default function Editor({
   isShareLink = false,
-  uuid,
   project,
 }: Props) {
   const rContainer = useRef<HTMLDivElement>(null)
@@ -254,7 +250,6 @@ export default function Editor({
       onPointerMove={handlePointerMove}
       onTap={handlePointerUp}
     >
-      <SocialMeta uuid={uuid} />
       <ContextMenuRoot>
         <EditorContainer ref={rContainer}>
           <Layout>
