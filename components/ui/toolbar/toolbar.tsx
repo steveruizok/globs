@@ -133,7 +133,7 @@ export default function Toolbar() {
           <Copy />
         </IconButton>
         <ShareModel />
-        <IconButton onClick={toggle}>
+        <IconButton title="Toggle Theme" onClick={toggle}>
           <Sun />
         </IconButton>
       </section>
@@ -144,6 +144,7 @@ export default function Toolbar() {
 const StyledContainer = styled("div", {
   userSelect: "none",
   gridArea: "tool",
+  minWidth: 0,
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -158,6 +159,8 @@ const StyledContainer = styled("div", {
 
   "& > section": {
     display: "flex",
+    minWidth: 0,
+    "& > button": { minWidth: 0 },
   },
 })
 

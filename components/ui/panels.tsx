@@ -79,6 +79,7 @@ export const PanelInnerContainer = styled("div", {
         margin: "0",
         padding: "0",
         paddingLeft: "16px",
+        paddingRight: "5px",
         width: "100%",
         height: "28px",
         display: "grid",
@@ -95,12 +96,14 @@ export const PanelInnerContainer = styled("div", {
           background: "$hovered",
         },
 
-        '&:hover *[data-hidey="true"]': {
-          visibility: "visible",
+        "@media (hover: hover)": {
+          '&:not(:hover):not(:focus-within) [data-hidey="true"]': {
+            opacity: 0,
+          },
         },
 
-        '& *[data-hidey="true"]': {
-          visibility: "hidden",
+        "& > button[data-hidey]": {
+          justifyContent: "center",
         },
 
         "& > button": {

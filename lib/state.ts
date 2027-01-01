@@ -263,7 +263,7 @@ const state = createState({
                 SET_NODES_CAP: "setPointingToSelectedNodessCap",
                 SET_NODES_LOCKED: "setPointingToSelectedNodessLocked",
                 TOGGLED_LOCKED: "toggleSelectedNodesLocked",
-                TOGGLED_NODE_LOCKED: "toggleSelectedNodesLocked",
+                TOGGLED_NODE_LOCKED: "toggleNodeLocked",
                 SET_GLOB_OPTIONS: "setSelectedGlobOptions",
                 CHANGED_BOUNDS_X: "changeBoundsX",
                 CHANGED_BOUNDS_Y: "changeBoundsY",
@@ -831,6 +831,9 @@ const state = createState({
     // Nodes
     createNode(data) {
       commands.createNode(data)
+    },
+    toggleNodeLocked(data, payload: { id: string }) {
+      commands.toggleSelectionLocked(data, [payload.id])
     },
     toggleSelectedNodesLocked(data) {
       commands.toggleSelectionLocked(data)

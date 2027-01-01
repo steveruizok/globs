@@ -1,6 +1,11 @@
 import state, { useSelector } from "lib/state"
-import { useCallback } from "react"
+import { KeyboardEvent, useCallback } from "react"
 import { Lock, Unlock } from "react-feather"
+
+// Leave native button activation to the browser instead of the canvas shortcuts.
+function handleLockKey(event: KeyboardEvent<HTMLButtonElement>) {
+  if (event.key === " " || event.key === "Enter") event.stopPropagation()
+}
 
 export default function NodeListItem({
   id,
@@ -29,13 +34,7 @@ export default function NodeListItem({
     [id]
   )
 
-  const handleLock = useCallback(
-    (e) => {
-      if (e.buttons !== 1) return
-      state.send("TOGGLED_NODE_LOCKED", { id })
-    },
-    [id]
-  )
+  const readOnly = useSelector((s) => s.data.readOnly)
 
   if (!node) return null
 
@@ -49,7 +48,15 @@ export default function NodeListItem({
       >
         {node.name}
       </button>
-      <button data-hidey={!node.locked} onClick={handleLock}>
+      <button
+        aria-label={`Lock ${node.name}`}
+        aria-pressed={node.locked}
+        disabled={readOnly}
+        data-hidey={!node.locked}
+        onKeyDown={handleLockKey}
+        onKeyUp={handleLockKey}
+        onClick={() => state.send("TOGGLED_NODE_LOCKED", { id })}
+      >
         {node.locked ? (
           <Lock size={12} strokeWidth={3} opacity={1} />
         ) : (
