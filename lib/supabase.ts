@@ -1,10 +1,21 @@
-import { createClient } from "@supabase/supabase-js"
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { IData, IProject } from "./types"
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_KEY
-)
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+const key = process.env.NEXT_PUBLIC_SUPABASE_KEY
+let client: SupabaseClient
+
+async function projectsClient() {
+  if (!url || !key) throw new Error("Sharing is unavailable on this site.")
+  const { createClient } = await import("@supabase/supabase-js")
+  return (client ??= createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  }))
+}
 
 function getDocumentFromData(data: IData): IProject {
   const { id, name, nodes, globs, groups, pages, code, version } = data
@@ -29,7 +40,10 @@ function getDocumentFromData(data: IData): IProject {
  */
 export async function createSharedProject(data: IData) {
   const document = getDocumentFromData(data)
-  return supabase.from("projects").insert([{ name: data.name, document }])
+  return (await projectsClient())
+    .from("projects")
+    .insert([{ name: data.name, document }])
+    .select("uuid")
 }
 
 /**
@@ -38,7 +52,10 @@ export async function createSharedProject(data: IData) {
  * @returns
  */
 export async function fetchSharedProject(data: IData) {
-  return supabase.from("projects").select("*").eq("document->>id", data.id)
+  return (await projectsClient())
+    .from("projects")
+    .select("uuid")
+    .eq("document->>id", data.id)
 }
 
 /**
@@ -51,7 +68,10 @@ export async function fetchSharedProject(data: IData) {
 export async function updateSharedProject(data: IData, uuid: string) {
   const { name } = data
   const document = getDocumentFromData(data)
-  return supabase.from("projects").update({ name, document }).eq("uuid", uuid)
+  return (await projectsClient())
+    .from("projects")
+    .update({ name, document })
+    .eq("uuid", uuid)
 }
 
 /**
@@ -60,7 +80,7 @@ export async function updateSharedProject(data: IData, uuid: string) {
  * @returns
  */
 export async function deleteSharedProject(data: IData, uuid: string) {
-  return supabase.from("projects").delete().eq("uuid", uuid)
+  return (await projectsClient()).from("projects").delete().eq("uuid", uuid)
 }
 
 /**
@@ -69,5 +89,9 @@ export async function deleteSharedProject(data: IData, uuid: string) {
  * @returns
  */
 export async function fetchSharedProjectByUuid(uuid: string) {
-  return supabase.from("projects").select("*").eq("uuid", uuid)
+  if (!url || !key) return { data: [], error: null }
+  return (await projectsClient())
+    .from("projects")
+    .select("name, document")
+    .eq("uuid", uuid)
 }

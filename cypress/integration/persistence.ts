@@ -14,6 +14,6 @@ describe("Local projects", () => {
   it("never saves read-only projects over the local document", () => {
     const write = cy.stub(Storage.prototype, "setItem")
     history.save({ ...defaultData, readOnly: true })
-    expect(write).not.to.have.been.called
+    expect(write.callCount).to.equal(0)
   })
 })

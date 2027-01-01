@@ -130,7 +130,7 @@ export default function ShareModal() {
     on: {
       OPENED_SHARE_LINK_MODAL: { to: "fetchingShareLink" },
     },
-    initial: "fetchingShareLink",
+    initial: "idle",
     states: {
       idle: {
         initial: {
@@ -164,34 +164,29 @@ export default function ShareModal() {
       fetchingShareLink: {
         async: {
           await: "fetchShareLink",
-          onResolve: { to: "shared" },
-          onReject: { to: "notShared" },
+          onResolve: { do: "clearError", to: "idle" },
+          onReject: { do: "setError", to: "idle" },
         },
       },
       creatingShareLink: {
         async: {
           await: "createShareLink",
-          onResolve: { wait: 0.5, do: "clearError", to: "idle" },
-          onReject: { do: "setError", to: "error" },
+          onResolve: { do: "clearError", to: "idle" },
+          onReject: { do: "setError", to: "idle" },
         },
       },
       deletingShareLink: {
         async: {
           await: "deleteShareLink",
-          onResolve: { wait: 0.5, do: "clearError", to: "idle" },
-          onReject: { do: "setError", to: "error" },
+          onResolve: { do: "clearError", to: "idle" },
+          onReject: { do: "setError", to: "idle" },
         },
       },
       updatingShareLink: {
         async: {
           await: "updateShareLink",
-          onResolve: { wait: 0.5, do: "clearError", to: "idle" },
-          onReject: { do: "setError", to: "error" },
-        },
-      },
-      error: {
-        on: {
-          CONTINUED: { to: "idle" },
+          onResolve: { do: "clearError", to: "idle" },
+          onReject: { do: "setError", to: "idle" },
         },
       },
     },
@@ -213,11 +208,7 @@ export default function ShareModal() {
         const result = await fetchSharedProject(state.data)
 
         if (result.error === null) {
-          for (const doc of result.data) {
-            if (!data.shareUrls.includes(doc.uuid)) {
-              data.shareUrls.push(doc.uuid)
-            }
-          }
+          data.shareUrls = result.data.map((doc) => doc.uuid)
         } else {
           throw result.error
         }
@@ -247,10 +238,17 @@ export default function ShareModal() {
         }
       },
       async updateShareLink(data, payload: { uuid: string }) {
-        await updateSharedProject(state.data, payload.uuid)
+        const { error } = await updateSharedProject(state.data, payload.uuid)
+        if (error) throw error
       },
     },
   })
+
+  const shareUrl = (uuid: string) =>
+    new URL(
+      "/p/" + uuid,
+      process.env.NEXT_PUBLIC_BASE_API_URL || window.location.origin
+    ).href
 
   const rInput = useRef<HTMLInputElement>(null)
 
@@ -263,7 +261,7 @@ export default function ShareModal() {
   return (
     <Dialog.Root
       onOpenChange={(isOpen) => {
-        local.send("OPENED_SHARE_LINK_MODAL")
+        if (isOpen) local.send("OPENED_SHARE_LINK_MODAL")
         state.send(
           isOpen ? "OPENED_SHARE_LINK_MODAL" : "CLOSED_SHARE_LINK_MODAL"
         )
@@ -274,38 +272,49 @@ export default function ShareModal() {
         <Share />
       </Trigger>
       <Content
+        aria-describedby={undefined}
         onKeyDown={(e) => {
           if (e.key !== "Escape") {
             e.stopPropagation()
           }
         }}
       >
+        <Dialog.Title>Share project</Dialog.Title>
         {local.data.shareUrls.map((uuid) => (
           <InputRow key={uuid}>
             <input
+              aria-label="Share link"
               ref={rInput}
-              value={process.env.NEXT_PUBLIC_BASE_API_URL + "/p/" + uuid}
+              value={shareUrl(uuid)}
               onClick={(e) => e.currentTarget.select()}
               onChange={() => null}
               readOnly
             />
-            <IconButton onClick={() => copyToClipboard(rInput.current.value)}>
+            <IconButton
+              aria-label="Copy link"
+              onClick={() => copyToClipboard(shareUrl(uuid))}
+            >
               <Copy size={18} />
             </IconButton>
             <IconButton
+              aria-label="Open link"
               as="a"
-              href={process.env.NEXT_PUBLIC_BASE_API_URL + "/p/" + uuid}
+              href={shareUrl(uuid)}
               target="_blank"
               rel="nofollow"
             >
               <ExternalLink size={18} />
             </IconButton>
             <IconButton
+              aria-label="Update link"
+              disabled={!local.can("UPDATED_SHARE_LINK")}
               onClick={() => local.send("UPDATED_SHARE_LINK", { uuid })}
             >
               <RotateCw size={18} />
             </IconButton>
             <IconButton
+              aria-label="Delete link"
+              disabled={!local.can("DELETED_SHARE_LINK")}
               onClick={() => local.send("DELETED_SHARE_LINK", { uuid })}
             >
               <Trash size={18} />
@@ -317,9 +326,9 @@ export default function ShareModal() {
           disabled={!local.can("CREATED_SHARE_LINK")}
           onClick={() => local.send("CREATED_SHARE_LINK")}
         >
-          {local.data.error ? "Try Again?" : "Create a New Share Link"}
+          Create a New Share Link
         </Button>
-        {/* {local.data.error && <p>{local.data.error}</p>} */}
+        {local.data.error && <p role="alert">{local.data.error}</p>}
         <InfoBox>
           <BookOpen size={18} />
           {local.whenIn({
