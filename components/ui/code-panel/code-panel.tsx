@@ -16,7 +16,7 @@ const getErrorLineAndColumn = (e: Error) => {
     return { line: Number(e.line), column: e.column }
   }
 
-  const result = e.stack.match(/:([0-9]+):([0-9]+)/)
+  const result = e.stack?.match(/:([0-9]+):([0-9]+)/)
   if (result) {
     return { line: Number(result[1]) - 1, column: result[2] }
   }
@@ -38,6 +38,8 @@ export default function LearnPanel() {
   // const rMonaco = useRef<IMonaco>(null)
   const rContainer = useRef<HTMLDivElement>(null)
 
+  const draft = useRef<string>()
+  const draftTimer = useRef<ReturnType<typeof setTimeout>>()
   const fileId = "0"
   const isReadOnly = useSelector((s) => s.data.readOnly)
   const file = useSelector((s) => s.data.code[fileId])
@@ -83,13 +85,18 @@ export default function LearnPanel() {
         data.code = payload.code
       },
       runCode(data) {
+        if (state.data.readOnly) return
         let error = null
 
         try {
           const { nodes, globs } = evalCode(data.code)
           state.send("GENERATED_ITEMS", { nodes, globs })
         } catch (e) {
-          error = { message: e.message, ...getErrorLineAndColumn(e) }
+          const failure = e instanceof Error ? e : new Error(String(e))
+          error = {
+            message: failure.message,
+            ...getErrorLineAndColumn(failure),
+          }
         }
 
         data.error = error
@@ -107,12 +114,25 @@ export default function LearnPanel() {
     local.send("CHANGED_FILE", { file })
   }, [file])
 
-  useEffect(() => {
-    local.send("MOUNTED", { code: state.data.code[fileId].code })
-    return () => {
-      state.send("CHANGED_CODE", { fileId, code: local.data.code })
+  function saveDraft() {
+    clearTimeout(draftTimer.current)
+    if (
+      !isReadOnly &&
+      draft.current !== undefined &&
+      draft.current !== state.data.code[fileId].code
+    ) {
+      state.send("CHANGED_CODE", { fileId, code: draft.current })
     }
-  }, [])
+  }
+
+  useEffect(() => {
+    if (!isOpen) return
+    window.addEventListener("pagehide", saveDraft)
+    return () => {
+      window.removeEventListener("pagehide", saveDraft)
+      saveDraft()
+    }
+  }, [isOpen, isReadOnly])
 
   const { error } = local.data
 
@@ -126,7 +146,10 @@ export default function LearnPanel() {
       {isOpen ? (
         <Content>
           <Header>
-            <IconButton onClick={() => state.send("CLOSED_CODE_PANEL")}>
+            <IconButton
+              aria-label="Close code panel"
+              onClick={() => state.send("CLOSED_CODE_PANEL")}
+            >
               <X />
             </IconButton>
             <h3>Code</h3>
@@ -149,7 +172,8 @@ export default function LearnPanel() {
                 <Info />
               </IconButton>
               <IconButton
-                disabled={!local.isIn("editingCode")}
+                aria-label="Run code"
+                disabled={isReadOnly || !local.isIn("editingCode")}
                 onClick={() => local.send("SAVED_CODE")}
               >
                 <PlayCircle />
@@ -162,7 +186,12 @@ export default function LearnPanel() {
               readOnly={isReadOnly}
               value={file.code}
               error={error}
-              onChange={(code) => local.send("CHANGED_CODE", { code })}
+              onChange={(code) => {
+                draft.current = code
+                local.send("CHANGED_CODE", { code })
+                clearTimeout(draftTimer.current)
+                draftTimer.current = setTimeout(saveDraft, 400)
+              }}
               onSave={() => local.send("SAVED_CODE")}
               onKey={() => local.send("CLEARED_ERROR")}
             />
@@ -176,7 +205,10 @@ export default function LearnPanel() {
           </ErrorContainer>
         </Content>
       ) : (
-        <IconButton onClick={() => state.send("OPENED_CODE_PANEL")}>
+        <IconButton
+          aria-label="Open code panel"
+          onClick={() => state.send("OPENED_CODE_PANEL")}
+        >
           <Code />
         </IconButton>
       )}

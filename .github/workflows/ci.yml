@@ -14,9 +14,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: yarn
@@ -39,3 +39,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
           NEXT_PUBLIC_SUPABASE_KEY: dummy
           NEXT_PUBLIC_BASE_API_URL: http://localhost:3000
+
+      - name: Browser regressions
+        run: |
+          yarn start &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000 > /dev/null
+          yarn cypress:run --config 'baseUrl=http://localhost:3000,specPattern=cypress/browser/**/*.ts'

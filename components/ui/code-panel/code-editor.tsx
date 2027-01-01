@@ -1,12 +1,14 @@
-import Editor, { Monaco } from "@monaco-editor/react"
+import Editor, { loader, Monaco } from "@monaco-editor/react"
 import useTheme from "hooks/useTheme"
-import prettier from "prettier/standalone"
-import parserTypeScript from "prettier/parser-typescript"
+import monacoPackage from "monaco-editor/package.json"
 import codeAsString from "./code-as-string"
 import React, { useCallback, useEffect, useRef } from "react"
 import { styled } from "stitches.config"
 import { IMonaco, IMonacoEditor } from "types"
 import type * as MonacoEditor from "monaco-editor"
+
+loader.config({ paths: { vs: `/monaco/${monacoPackage.version}/vs` } })
+const configured = new WeakSet<Monaco>()
 
 interface Props {
   value: string
@@ -44,6 +46,8 @@ export default function CodeEditor({
     }
     rMonaco.current = monaco
 
+    if (configured.has(monaco)) return
+    configured.add(monaco)
     const typescript = (
       monaco as Monaco & {
         typescript: typeof MonacoEditor.typescript
@@ -78,9 +82,14 @@ export default function CodeEditor({
 
     monaco.languages.registerDocumentFormattingEditProvider("javascript", {
       async provideDocumentFormattingEdits(model) {
-        const text = prettier.format(model.getValue(), {
-          parser: "typescript",
-          plugins: [parserTypeScript],
+        const [prettier, babel, estree] = await Promise.all([
+          import("prettier/standalone"),
+          import("prettier/plugins/babel"),
+          import("prettier/plugins/estree"),
+        ])
+        const text = await prettier.format(model.getValue(), {
+          parser: "babel",
+          plugins: [babel, estree],
           singleQuote: true,
           trailingComma: "es5",
           semi: false,
@@ -124,13 +133,15 @@ export default function CodeEditor({
       const metaKey = navigator.platform.match("Mac") ? e.metaKey : e.ctrlKey
       if (e.key === "s" && metaKey) {
         const editor = rEditor.current
-        if (!editor) return
+        e.preventDefault()
+        if (!editor || readOnly) return
         editor
           .getAction("editor.action.formatDocument")
           .run()
-          .then(() =>
-            onSave(rEditor.current?.getModel().getValue(), rEditor.current)
-          )
+          .catch(() => undefined)
+          .then(() => {
+            if (editor.getModel()) onSave(editor.getValue(), editor)
+          })
 
         e.preventDefault()
       }
@@ -200,6 +211,7 @@ export default function CodeEditor({
       <Editor
         height="100%"
         language="javascript"
+        options={{ occurrencesHighlight: "off" }}
         value={value}
         theme={theme === "dark" ? "vs-dark" : "light"}
         beforeMount={handleBeforeMount}

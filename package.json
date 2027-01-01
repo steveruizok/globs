@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts,.tsx,.js",
     "cypress:open": "cypress open",
-    "cypress:run": "cypress run"
+    "cypress:run": "cypress run",
+    "prebuild": "node scripts/monaco.mjs",
+    "predev": "node scripts/monaco.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "4.7.0",
@@ -31,12 +33,12 @@
     "kld-intersections": "^0.7.0",
     "monaco-editor": "0.55.1",
     "next": "15.5.31",
-    "prettier": "^2.2.1",
+    "prettier": "3.10.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-feather": "2.0.10",
-    "uuid": "^8.3.2",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "uuid": "^8.3.2"
   },
   "devDependencies": {
     "@types/classnames": "^2.2.11",

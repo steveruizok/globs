@@ -68,6 +68,7 @@ const state = createState({
     },
     ZOOMED_TO_FIT: "zoomCameraToFitContent",
     COPIED: "copyToClipboard",
+    CHANGED_CODE: { unless: "isReadOnly", do: "setCode" },
     CUT: ["copyToClipboard", "deleteSelection"],
     OPENED_READ_ONLY_PROJECT: ["setReadonly", "disableHistory"],
     OPENED_EDITABLE_PROJECT: ["clearReadonly", "enableHistory"],
@@ -100,7 +101,6 @@ const state = createState({
       on: {
         PASTED: { unless: "isReadOnly", do: "startPasteFromClipboard" },
         FINISHED_PASTE: "finishPasteFromClipboard",
-        CHANGED_CODE: "setCode",
         OPENED_CODE_PANEL: "openCodePanel",
         CLOSED_CODE_PANEL: "closeCodePanel",
         INCREASED_CODE_FONT_SIZE: "increaseCodeFontSize",
