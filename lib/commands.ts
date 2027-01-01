@@ -764,10 +764,10 @@ export function deleteSelection(data: IData) {
   )
 }
 
-export function toggleSelectionLocked(data: IData) {
-  const selectedNodes = [...data.selectedNodes]
+export function toggleSelectionLocked(data: IData, ids = data.selectedNodes) {
+  const selectedNodes = [...ids]
   const currentLocked = Object.fromEntries(
-    Object.entries(data.nodes).map(([id, node]) => [id, node.locked])
+    selectedNodes.map((id) => [id, data.nodes[id].locked])
   )
 
   gtag.event({

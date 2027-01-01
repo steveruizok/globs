@@ -5,6 +5,11 @@ export const globalStyles = global({
     boxSizing: "border-box",
   },
 
+  // Decorative icons should never split a button into separate pointer targets.
+  "button svg, button svg *": {
+    pointerEvents: "none",
+  },
+
   "html, body": {
     padding: "0",
     margin: "0",
