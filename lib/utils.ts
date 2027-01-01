@@ -1576,34 +1576,27 @@ export function getSelectionSnapshot(data: IData): ISelectionSnapshot {
   }
 }
 
-export function updateGlobPoints(data: IData) {
+export function updateGlobPoints(data: IData, scope: "all" | "selection" = "all") {
   const { globs, globIds, nodes, selectedNodes, selectedGlobs } = data
+  const affected = scope === "selection" ? new Set(selectedNodes) : null
 
-  const nodesToUpdate = new Set(selectedNodes)
-
-  const globsToUpdate = new Set(selectedGlobs.map((id) => globs[id]))
-
-  const sGlobs = globIds.map((id) => globs[id])
-
-  for (const glob of sGlobs) {
-    nodesToUpdate.add(glob.nodes[0])
-    nodesToUpdate.add(glob.nodes[1])
-  }
-
-  for (const glob of sGlobs) {
-    if (nodesToUpdate.has(glob.nodes[0]) || nodesToUpdate.has(glob.nodes[1])) {
-      globsToUpdate.add(glob)
+  // Moving a glob also moves its endpoints and affects adjacent curves.
+  if (affected) {
+    for (const id of selectedGlobs) {
+      for (const nodeId of globs[id].nodes) affected.add(nodeId)
     }
   }
 
-  globsToUpdate.forEach((glob) => {
-    const [start, end] = glob.nodes.map((id) => nodes[id])
+  for (const id of globIds) {
+    const glob = globs[id]
+    const [start, end] = glob.nodes
+    if (affected && !affected.has(start) && !affected.has(end)) continue
     try {
-      glob.points = getGlobPoints(glob, start, end)
+      glob.points = getGlobPoints(glob, nodes[start], nodes[end])
     } catch {
       glob.points = null
     }
-  })
+  }
 }
 
 export function worldToScreen(point: number[], offset: number[], zoom: number) {

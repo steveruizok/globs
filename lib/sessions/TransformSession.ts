@@ -105,7 +105,7 @@ export default class TransformSession extends BaseSession {
       this.snapshot,
       inputs.modifiers.optionKey
     )
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   cancel = (data: IData) => {
@@ -122,7 +122,7 @@ export default class TransformSession extends BaseSession {
       Object.assign(glob, sGlob)
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   complete = (data: IData) => {

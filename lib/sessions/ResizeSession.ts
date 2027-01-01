@@ -130,7 +130,7 @@ export default class ResizeSession extends BaseSession {
       }
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   cancel = (data: IData) => {
@@ -138,7 +138,7 @@ export default class ResizeSession extends BaseSession {
     for (const nodeId in this.snapshot.nodes) {
       nodes[nodeId].radius = this.snapshot.nodes[nodeId].radius
     }
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   complete = (data: IData) => {

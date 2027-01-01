@@ -158,7 +158,7 @@ export default class TranslateSession extends BaseSession {
       globs[globId].Dp = vec.round(vec.add(snapshot.globs[globId].Dp, delta))
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   static translateHandleXY(
@@ -182,7 +182,7 @@ export default class TranslateSession extends BaseSession {
       globs[globId][handle] = vec.round(vec.add(sGlob[handle], delta))
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   static translateAnchor(
@@ -200,7 +200,7 @@ export default class TranslateSession extends BaseSession {
       globs[globId][anchor] = round(clamp(next, 0, 1))
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   static translateRadius(
@@ -215,6 +215,6 @@ export default class TranslateSession extends BaseSession {
       nodes[nodeId].radius = round(clamp(sNode.radius + delta[0], 0))
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 }

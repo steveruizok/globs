@@ -30,7 +30,7 @@ export default class RotateSession extends BaseSession {
 
   update = (data: IData) => {
     RotateSession.rotate(data, this.center, this.angle, this.snapshot)
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   cancel = (data: IData) => {
@@ -47,7 +47,7 @@ export default class RotateSession extends BaseSession {
       Object.assign(glob, sGlob)
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   complete = (data: IData) => {

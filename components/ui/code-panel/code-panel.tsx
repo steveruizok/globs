@@ -4,9 +4,10 @@ import { motion } from "framer-motion"
 import { useStateDesigner } from "@state-designer/react"
 import evalCode from "lib/code"
 import CodeDocs from "./code-docs"
-import CodeEditor from "./code-editor"
+import dynamic from "next/dynamic"
 import state, { useSelector } from "lib/state"
-// import { IMonaco, IMonacoEditor } from "types"
+
+const CodeEditor = dynamic(() => import("./code-editor"), { ssr: false })
 
 const getErrorLineAndColumn = (e: Error) => {
   // @ts-ignore

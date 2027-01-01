@@ -223,7 +223,7 @@ export default class MoveSession extends BaseSession {
       //   }
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
   }
 
   static startCloning(
@@ -253,7 +253,7 @@ export default class MoveSession extends BaseSession {
       Object.assign(glob, snapshot.globs[globId])
     }
 
-    updateGlobPoints(data)
+    updateGlobPoints(data, "selection")
 
     // Select clones
     data.selectedNodes = snapshot.selectedNodes.map(
