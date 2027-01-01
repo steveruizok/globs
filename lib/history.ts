@@ -76,7 +76,7 @@ class BaseCommand<T> {
   }
 }
 
-class BaseHistory<T> {
+class BaseHistory<T extends { readOnly: boolean }> {
   private stack: BaseCommand<T>[] = []
   private pointer = -1
   private maxLength = 100
@@ -116,6 +116,7 @@ class BaseHistory<T> {
   }
 
   save = (data: T) => {
+    if (this.disabled || data.readOnly) return
     if (typeof window === "undefined") return
     if (typeof localStorage === "undefined") return
 

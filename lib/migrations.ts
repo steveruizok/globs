@@ -138,7 +138,7 @@ export default function migrate(data: IData) {
   }
 
   if (Number(data.version) < 2) {
-    createDocument(data)
+    if (!data.pages || !data.code) createDocument(data)
     data.version = "2"
   }
 
@@ -148,7 +148,7 @@ export default function migrate(data: IData) {
   }
 
   if (Number(data.version) < 4) {
-    addPreferences(data)
+    if (!data.preferences) addPreferences(data)
     data.version = "4"
   }
 

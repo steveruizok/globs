@@ -2,7 +2,7 @@ import { ICanvasItems, IData } from "lib/types"
 import { getGlobPoints } from "./utils"
 
 export const initialData: IData = {
-  version: "1",
+  version: "4",
   id: Date.now().toString(),
   name: "Loading...",
   code: {

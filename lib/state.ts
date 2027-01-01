@@ -29,6 +29,7 @@ import {
 } from "lib/types"
 import {
   getAllSelectedBoundingBox,
+  updateGlobPoints,
   getSelectedBoundingBox,
   screenToWorld,
   throttle,
@@ -1069,7 +1070,10 @@ const state = createState({
       if (typeof window === "undefined") return
       if (typeof localStorage === "undefined") return
       const saved = localStorage.getItem("glob_aldata_v6")
-      const currentDoc = { ...current(data) }
+      const currentDoc = structuredClone(current(data))
+      currentDoc.readOnly = false
+      currentDoc.id = uuid()
+      currentDoc.version = "4"
       currentDoc.shareUrls = []
 
       if (saved) {
@@ -1077,23 +1081,19 @@ const state = createState({
         const localBounds = getAllSelectedBoundingBox(localDoc)
         const currentBounds = getAllSelectedBoundingBox(currentDoc)
 
-        // Center selection on new canvas
-        const delta = [
-          localBounds.minX - currentBounds.minX,
-          localBounds.maxX + 200 - currentBounds.minY,
-        ]
-
-        // Move the incoming items out of the way.
-
-        const { selectedNodes, nodes, selectedGlobs, globs } = currentDoc
-
-        for (const nodeId of selectedNodes) {
-          nodes[nodeId].point = vec.round(vec.add(nodes[nodeId].point, delta))
-        }
-
-        for (const globId of selectedGlobs) {
-          globs[globId].D = vec.round(vec.add(globs[globId].D, delta))
-          globs[globId].Dp = vec.round(vec.add(globs[globId].Dp, delta))
+        if (localBounds && currentBounds) {
+          const delta = [
+            localBounds.minX - currentBounds.minX,
+            localBounds.maxY + 200 - currentBounds.minY,
+          ]
+          for (const node of Object.values(currentDoc.nodes)) {
+            node.point = vec.round(vec.add(node.point, delta))
+          }
+          for (const glob of Object.values(currentDoc.globs)) {
+            glob.D = vec.round(vec.add(glob.D, delta))
+            glob.Dp = vec.round(vec.add(glob.Dp, delta))
+          }
+          updateGlobPoints(currentDoc)
         }
 
         // Merge data into the local document. If items with the same
@@ -1158,6 +1158,7 @@ const state = createState({
       const saved = localStorage.getItem("glob_aldata_v6")
 
       Object.assign(data, saved ? migrate(JSON.parse(saved)) : defaultData)
+      data.readOnly = false
     },
     loadSharedProject(
       data,
@@ -1165,6 +1166,7 @@ const state = createState({
     ) {
       data.name = payload.project.name
       Object.assign(data, payload.project.document)
+      data.readOnly = true
     },
     setEvents(data) {
       data.fill = false
