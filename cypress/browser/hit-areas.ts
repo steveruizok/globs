@@ -11,6 +11,10 @@ describe("Button hit areas", () => {
         .should(($buttons) => {
           for (const button of $buttons.toArray()) {
             const r = button.getBoundingClientRect()
+            expect(r.width, button.title).to.be.at.least(24)
+            expect(r.height, button.title).to.be.at.least(24)
+            expect(r.left, button.title).to.be.at.least(0)
+            expect(r.right, button.title).to.be.at.most(width + 0.1)
             // Ask the browser what would actually receive the pointer.
             for (let x = 2; x < r.width; x += 3) {
               for (let y = 2; y < r.height; y += 3) {
@@ -68,5 +72,8 @@ describe("Button hit areas", () => {
     cy.get(lock).click(25, 14).should("have.attr", "aria-pressed", "false")
     cy.get('[title="Undo"]').click()
     cy.get(lock).should("have.attr", "aria-pressed", "true")
+    cy.get(lock).focus()
+    cy.press(Cypress.Keyboard.Keys.SPACE)
+    cy.get(lock).should("have.attr", "aria-pressed", "false")
   })
 })
