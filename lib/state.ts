@@ -35,7 +35,7 @@ import {
   throttle,
 } from "utils"
 import { roundBounds } from "./bounds-utils"
-import migrate from "./migrations"
+import { readLocalProject, writeLocalProject } from "./local-project"
 import clipboard from "./clipboard"
 import BrushSession from "./sessions/BrushSession"
 
@@ -1068,16 +1068,14 @@ const state = createState({
     },
     mergeSharedLinkToLocal(data) {
       if (typeof window === "undefined") return
-      if (typeof localStorage === "undefined") return
-      const saved = localStorage.getItem("glob_aldata_v6")
+      const localDoc = readLocalProject()
       const currentDoc = structuredClone(current(data))
       currentDoc.readOnly = false
       currentDoc.id = uuid()
       currentDoc.version = "4"
       currentDoc.shareUrls = []
 
-      if (saved) {
-        const localDoc = migrate(JSON.parse(saved))
+      if (localDoc) {
         const localBounds = getAllSelectedBoundingBox(localDoc)
         const currentBounds = getAllSelectedBoundingBox(currentDoc)
 
@@ -1141,12 +1139,9 @@ const state = createState({
         localDoc.nodeIds = Object.keys(localDoc.nodes)
         localDoc.globIds = Object.keys(localDoc.globs)
 
-        localStorage.setItem("glob_aldata_v6", JSON.stringify(localDoc))
-      } else {
-        localStorage.setItem("glob_aldata_v6", JSON.stringify(currentDoc))
       }
 
-      router.push("/")
+      if (writeLocalProject(localDoc ?? currentDoc)) router.push("/")
     },
 
     // EVENTS
@@ -1154,10 +1149,9 @@ const state = createState({
       data.readOnly = false
 
       if (typeof window === "undefined") return
-      if (typeof localStorage === "undefined") return
-      const saved = localStorage.getItem("glob_aldata_v6")
+      const localDoc = readLocalProject()
 
-      Object.assign(data, saved ? migrate(JSON.parse(saved)) : defaultData)
+      Object.assign(data, localDoc ?? defaultData)
       data.readOnly = false
     },
     loadSharedProject(

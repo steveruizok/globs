@@ -17,13 +17,33 @@ const {
 
 process.env.SENTRY_DSN = SENTRY_DSN
 
+// Older deployments used SUPABASE_KEY for the browser's anonymous key.
+const browserKey = NEXT_PUBLIC_SUPABASE_KEY || SUPABASE_KEY
+if (
+  browserKey &&
+  browserKey !== "dummy" &&
+  browserKey !== "replace-me" &&
+  !browserKey.startsWith("sb_publishable_")
+) {
+  let role
+  try {
+    role = JSON.parse(
+      Buffer.from(browserKey.split(".")[1], "base64url").toString()
+    ).role
+  } catch {
+    role = undefined
+  }
+  if (role !== "anon")
+    throw new Error("Configure a public Supabase key for sharing")
+}
+
 const basePath = ""
 
 module.exports = {
   productionBrowserSourceMaps: true,
   env: {
     NEXT_PUBLIC_COMMIT_SHA: VERCEL_GIT_COMMIT_SHA,
-    NEXT_PUBLIC_SUPABASE_KEY: NEXT_PUBLIC_SUPABASE_KEY || SUPABASE_KEY,
+    NEXT_PUBLIC_SUPABASE_KEY: browserKey,
     NEXT_PUBLIC_SUPABASE_URL: NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL,
     GA_MEASUREMENT_ID: GA_MEASUREMENT_ID,
   },

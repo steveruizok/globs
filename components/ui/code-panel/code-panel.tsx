@@ -38,6 +38,7 @@ export default function LearnPanel() {
   // const rMonaco = useRef<IMonaco>(null)
   const rContainer = useRef<HTMLDivElement>(null)
 
+  const editor = useRef<import("types").IMonacoEditor>(null)
   const draft = useRef<string>()
   const draftTimer = useRef<ReturnType<typeof setTimeout>>()
   const fileId = "0"
@@ -148,7 +149,12 @@ export default function LearnPanel() {
           <Header>
             <IconButton
               aria-label="Close code panel"
-              onClick={() => state.send("CLOSED_CODE_PANEL")}
+              onClick={() => {
+                const model = editor.current?.getModel()
+                if (model) draft.current = model.getValue()
+                saveDraft()
+                state.send("CLOSED_CODE_PANEL")
+              }}
             >
               <X />
             </IconButton>
@@ -182,6 +188,7 @@ export default function LearnPanel() {
           </Header>
           <EditorContainer>
             <CodeEditor
+              editorRef={editor}
               fontSize={fontSize}
               readOnly={isReadOnly}
               value={file.code}

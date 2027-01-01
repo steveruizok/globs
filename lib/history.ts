@@ -1,3 +1,4 @@
+import { writeLocalProject } from "./local-project"
 import { IData } from "./types"
 
 /* ------------------ Command Class ----------------- */
@@ -76,7 +77,7 @@ class BaseCommand<T> {
   }
 }
 
-class BaseHistory<T extends { readOnly: boolean }> {
+class BaseHistory<T extends IData> {
   private stack: BaseCommand<T>[] = []
   private pointer = -1
   private maxLength = 100
@@ -116,11 +117,7 @@ class BaseHistory<T extends { readOnly: boolean }> {
   }
 
   save = (data: T) => {
-    if (this.disabled || data.readOnly) return
-    if (typeof window === "undefined") return
-    if (typeof localStorage === "undefined") return
-
-    localStorage.setItem("glob_aldata_v6", JSON.stringify(data))
+    if (!this.disabled) writeLocalProject(data)
   }
 
   disable = () => {
